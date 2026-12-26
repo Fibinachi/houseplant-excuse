@@ -35,6 +35,15 @@ def validate(text, limit=MAX_CHARS):
     return None
 
 
+def resolve_out_dir(argv, env=None):
+    """Find the output directory: first argument, MAKEFUN_OUTPUT_DIR, else /output."""
+    env = os.environ if env is None else env
+    for candidate in (argv[1] if len(argv) > 1 else None, env.get("MAKEFUN_OUTPUT_DIR"), "/output"):
+        if candidate:
+            return candidate
+    return "/output"
+
+
 def main(out_dir="/output"):
     problem = validate(ENTRY)
     if problem is not None:
@@ -49,4 +58,4 @@ def main(out_dir="/output"):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "/output"))
+    sys.exit(main(resolve_out_dir(sys.argv)))
