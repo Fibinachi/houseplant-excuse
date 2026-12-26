@@ -50,8 +50,11 @@ def main(out_dir="/output"):
         print("entry rejected by validate: %s" % problem, file=sys.stderr)
         return 1
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
+    target = os.path.join(out_dir, "entry.txt")
+    staging = target + ".partial"
+    with open(staging, "w", encoding="utf-8") as fh:
         fh.write(ENTRY)
+    os.replace(staging, target)
     print(ENTRY)
     print("chars %d, utf8 bytes %d" % (len(ENTRY), len(ENTRY.encode("utf-8"))), file=sys.stderr)
     return 0
