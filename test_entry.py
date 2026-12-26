@@ -27,6 +27,18 @@ def reference_ok(data):
     return True, text
 
 
+def negative_cases():
+    """The validator must refuse what the gate refuses, not just accept the line."""
+    import main as entry
+    too_long = "x" * 201
+    assert entry.validate(too_long) is not None, "201 characters must be refused"
+    assert entry.validate("   ") is not None, "white space only must be refused"
+    assert entry.validate("two\nlines") is not None, "two lines must be refused"
+    assert entry.validate(" padded ") is not None, "padded text must be refused"
+    assert entry.validate(entry.ENTRY) is None, "the shipped line must be accepted"
+    print("negative cases: 4 refusals and 1 acceptance, all as expected")
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "out")
@@ -44,6 +56,8 @@ def main():
         print("valid: %d chars, %d bytes" % (len(detail), len(data)))
         print(detail)
         assert data.rstrip(b"\n") == data, "trailing newline written"
+        data = None
+    negative_cases()
 
 
 if __name__ == "__main__":
